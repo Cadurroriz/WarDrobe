@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F5F1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Guarda-Roupa" />
+<title>Guarda-Roupa</title>
+
+<!-- Tipografia (carrega da internet; se estiver offline, cai em fontes do sistema) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --paper: #F6F5F1;
+    --surface: #FFFFFF;
+    --ink: #14110F;
+    --muted: #8A8580;
+    --line: #E7E4DC;
+    --accent: #283A63;
+    --accent-hover: #1E2E52;
+    --accent-soft: #ECEFF6;
+    --danger: #B4372E;
+    --radius: 1.25rem;
+    --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+  }
+  img { display: block; max-width: 100%; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; }
+  ::selection { background: var(--accent); color: #fff; }
+
+  .display { font-family: var(--font-display); font-weight: 500; }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 640px) { .wrap { padding: 0 1.5rem; } }
+
+  .app { display: flex; flex-direction: column; min-height: 100dvh; }
+  main { flex: 1; padding: 2rem 0 2.5rem; }
+
+  /* ---------- Header / navegação ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: saturate(1.2) blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
+  }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; height: 4rem; }
+  .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--ink); }
+  .brand .logo {
+    display: grid; place-items: center; width: 2rem; height: 2rem;
+    background: var(--ink); color: var(--paper); border-radius: 0.6rem;
+  }
+  .brand .name { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.01em; }
+
+  nav.tabs { display: flex; gap: 0.25rem; }
+  .tab {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: none; background: transparent; color: var(--muted);
+    padding: 0.5rem 0.9rem; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+  .tab:hover { background: rgba(20,17,15,.05); color: var(--ink); }
+  .tab.active { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Botões ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 999px; font-weight: 500; border: 1px solid transparent;
+    transition: background .15s, border-color .15s, color .15s; white-space: nowrap;
+    height: 2.75rem; padding: 0 1.25rem; font-size: 0.95rem;
+  }
+  .btn.sm { height: 2.25rem; padding: 0 0.85rem; font-size: 0.875rem; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .btn-outline:hover { border-color: rgba(20,17,15,.3); }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: rgba(20,17,15,.05); }
+  .btn-danger { background: transparent; color: var(--danger); border-color: #E9C7C3; }
+  .btn-danger:hover { background: #FBF1F0; }
+  .btn:focus-visible, .icon-btn:focus-visible, .field input:focus-visible,
+  .field select:focus-visible, .field textarea:focus-visible, .search:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  .icon-btn {
+    display: grid; place-items: center; width: 2rem; height: 2rem;
+    border: none; background: transparent; color: var(--muted); border-radius: 999px;
+    transition: background .15s, color .15s;
+  }
+  .icon-btn:hover { background: rgba(20,17,15,.06); color: var(--ink); }
+  .icon-btn.danger:hover { background: #FBF1F0; color: var(--danger); }
+
+  .ic { display: inline-flex; }
+  .ic svg { display: block; }
+
+  /* ---------- Cabeçalho de página ---------- */
+  .page-head { display: flex; flex-direction: column; gap: 1rem; }
+  @media (min-width: 640px) {
+    .page-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  }
+  .eyebrow { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1.title { font-family: var(--font-display); font-weight: 500; font-size: 2.5rem; line-height: 1; margin: 0.35rem 0 0; }
+  @media (min-width: 640px) { h1.title { font-size: 3rem; } }
+  .count { color: var(--muted); font-size: 0.95rem; margin: 0.6rem 0 0; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.75rem; }
+  @media (min-width: 640px) { .toolbar { flex-direction: row; } }
+  .search-box { position: relative; flex: 1; }
+  .search-box .ic { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .search {
+    height: 2.75rem; width: 100%; border: 1px solid var(--line); background: var(--surface);
+    border-radius: 999px; padding: 0 1rem 0 2.75rem; font-size: 0.95rem; color: var(--ink); outline: none;
+  }
+  .search::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
+  .select-native {
+    height: 2.75rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 999px; padding: 0 2.5rem 0 1rem; font-size: 0.95rem; outline: none;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238A8580' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 5 4 4 4-4'/></svg>");
+    background-repeat: no-repeat; background-position: right 1rem center;
+  }
+  @media (min-width: 640px) { .toolbar .select-native { width: 14rem; } }
+
+  /* ---------- Grades ---------- */
+  .grid { display: grid; gap: 1rem; margin-top: 2rem; }
+  .grid.pecas { grid-template-columns: repeat(2, 1fr); }
+  .grid.looks { grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 640px) {
+    .grid.pecas { grid-template-columns: repeat(3, 1fr); }
+    .grid.looks { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .grid.pecas { grid-template-columns: repeat(4, 1fr); }
+    .grid.looks { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 1200px) { .grid.pecas { grid-template-columns: repeat(5, 1fr); } }
+
+  /* ---------- Card de peça ---------- */
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgba(20,17,15,.04), 0 10px 30px -18px rgba(20,17,15,.25);
+    transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: 0 2px 6px rgba(20,17,15,.06), 0 18px 40px -20px rgba(20,17,15,.35); }
+  .card .photo { position: relative; aspect-ratio: 4/5; background: var(--paper); overflow: hidden; }
+  .card .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .card:hover .photo img { transform: scale(1.03); }
+  .photo .placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--line); }
+  .photo .actions { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.4rem; }
+  .photo .actions .icon-btn {
+    background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,.12); backdrop-filter: blur(4px);
+  }
+  .photo .actions .icon-btn.del { color: var(--danger); }
+  .card .body { display: flex; flex-direction: column; padding: 0.75rem 0.85rem; }
+  .card .body h3 { margin: 0; font-size: 0.98rem; font-weight: 500; line-height: 1.3; }
+  .card .body .detail { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+  /* etiqueta (elemento-assinatura) */
+  .tag {
+    position: absolute; bottom: 0.5rem; left: 0.5rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    border: 1px solid var(--line); border-radius: 0.4rem;
+    padding: 0.25rem 0.5rem; font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    backdrop-filter: blur(4px);
+  }
+  .tag .dot { width: 0.4rem; height: 0.4rem; border-radius: 999px; }
+
+  /* ---------- Card de look ---------- */
+  .look { }
+  .look .collage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); }
+  .look .collage .cell { aspect-ratio: 1; background: var(--paper); }
+  .look .collage .cell img { width: 100%; height: 100%; object-fit: cover; }
+  .look .collage .cell .placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--line); }
+  .look .body { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1rem; }
+  .look .body h3 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .look .body .count { margin: 0.15rem 0 0; font-size: 0.85rem; }
+  .look .body .row { display: flex; gap: 0.15rem; flex-shrink: 0; }
+
+  /* ---------- Estado vazio ---------- */
+  .empty {
+    max-width: 26rem; margin: 0 auto; text-align: center;
+    border: 1px dashed var(--line); border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 50%, transparent);
+    padding: 4rem 1.5rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .empty .badge { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 1rem; }
+  .empty h3 { font-family: var(--font-display); font-size: 1.35rem; margin: 0; }
+  .empty p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin: 0.4rem 0 0; max-width: 20rem; }
+  .empty .cta { margin-top: 1.5rem; }
+
+  /* ---------- Modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  }
+  @media (min-width: 640px) { .overlay { align-items: center; } }
+  .overlay .scrim { position: absolute; inset: 0; background: rgba(20,17,15,.4); backdrop-filter: blur(3px); animation: fade .18s ease-out; }
+  .modal {
+    position: relative; z-index: 10; width: 100%; max-width: 34rem; max-height: 92dvh;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 20px 60px -20px rgba(20,17,15,.5); animation: rise .22s cubic-bezier(.16,1,.3,1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  @media (min-width: 640px) { .modal { border-radius: var(--radius); } }
+  .modal .m-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+  .modal .m-head h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 0; line-height: 1; }
+  .modal .m-body { flex: 1; overflow-y: auto; padding: 1.25rem; }
+  .modal .m-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 60%, transparent); }
+
+  /* ---------- Formulário ---------- */
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.4rem; }
+  .field .req { color: var(--accent); }
+  .field .opt { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 0.75rem; padding: 0.65rem 0.9rem; font-size: 0.95rem; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .field select { -webkit-appearance: none; appearance: none; padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238A8580' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m3 5 4 4 4-4'/></svg>");
+    background-repeat: no-repeat; background-position: right 0.9rem center; }
+  .field textarea { resize: none; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .field.error input, .field.error select { border-color: #E0776E; }
+  .field .msg { font-size: 0.75rem; color: var(--danger); margin: 0.4rem 0 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 480px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  /* upload de foto */
+  .photo-input { display: none; }
+  .photo-slot, .photo-preview { width: 10rem; aspect-ratio: 4/5; border-radius: 0.85rem; }
+  .photo-slot {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+    border: 1px dashed var(--line); background: var(--paper); color: var(--muted); transition: border-color .15s, color .15s;
+  }
+  .photo-slot:hover { border-color: var(--accent); color: var(--accent); }
+  .photo-slot span { font-size: 0.875rem; font-weight: 500; }
+  .photo-preview { position: relative; overflow: hidden; border: 1px solid var(--line); }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-preview .remove {
+    position: absolute; top: 0.5rem; right: 0.5rem; display: grid; place-items: center;
+    width: 2rem; height: 2rem; border-radius: 999px; border: none; color: #fff;
+    background: rgba(20,17,15,.7); backdrop-filter: blur(4px);
+  }
+
+  /* ---------- Montador de look ---------- */
+  .preview-strip { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.6rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--paper); }
+  .preview-strip .p { position: relative; width: 4rem; height: 5rem; flex-shrink: 0; border-radius: 0.5rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .preview-strip .p img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-strip .p .placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--line); }
+
+  .group-label { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; }
+  .group-label .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; }
+  .group-label span { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .picker-group { margin-bottom: 1.25rem; }
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+  @media (min-width: 480px) { .picks { grid-template-columns: repeat(4, 1fr); } }
+  .pick { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 0.75rem; text-align: left; background: var(--surface); padding: 0; transition: border-color .15s, box-shadow .15s; }
+  .pick:hover { border-color: rgba(20,17,15,.3); }
+  .pick.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .pick .pk-photo { aspect-ratio: 1; background: var(--paper); }
+  .pick .pk-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .pick .pk-photo .placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--line); }
+  .pick .pk-name { display: block; padding: 0.4rem 0.5rem; font-size: 0.72rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick .check { position: absolute; top: 0.4rem; right: 0.4rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .note { border: 1px dashed var(--line); background: var(--paper); border-radius: 0.75rem; padding: 1.25rem 1rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
+  .note b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- Rodapé ---------- */
+  footer.foot { border-top: 1px solid var(--line); padding: 1.5rem 0; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  footer.foot p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+  /* ---------- Animações ---------- */
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .scrim, .modal { animation: none; } }
+
+  .no-scroll { overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#" onclick="go('pecas');return false;">
+        <span class="logo" id="brand-logo"></span>
+        <span class="name">Guarda-Roupa</span>
+      </a>
+      <nav class="tabs">
+        <button class="tab" data-tab="pecas" onclick="go('pecas')"><span class="ic" data-icon="hanger"></span>Peças</button>
+        <button class="tab" data-tab="looks" onclick="go('looks')"><span class="ic" data-icon="layers"></span>Looks</button>
+      </nav>
+    </div>
+  </header>
+
+  <main><div class="wrap" id="main"></div></main>
+
+  <footer class="foot">
+    <div class="wrap"><p>Guarda-Roupa — seus dados ficam salvos apenas neste navegador.</p></div>
+  </footer>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Guarda-Roupa — app de arquivo único (sem build).
+   Todos os dados ficam no localStorage do navegador.
+   ============================================================ */
+
+/* ---------- Ícones (SVG) ---------- */
+const ICON = {
+  plus:  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>',
+  edit:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  x:     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  image: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg>',
+  hanger:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a2 2 0 1 1 1.3-3.5c.9.8.7 2-.3 2.7-.6.4-1 .9-1 1.8"/><path d="M12 9 3.5 15.2c-1 .7-.5 2.3.7 2.3h15.6c1.2 0 1.7-1.6.7-2.3L12 9Z"/></svg>',
+  layers:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+};
+function icon(name, size) {
+  let svg = ICON[name] || "";
+  if (size) svg = svg.replace(/width="\d+" height="\d+"/, 'width="'+size+'" height="'+size+'"');
+  return svg;
+}
+
+/* ---------- Categorias e grupos ---------- */
+const GRUPOS = [
+  { id: "topo",       label: "Parte de cima",  cor: "#2F4B7C" },
+  { id: "baixo",      label: "Parte de baixo", cor: "#7A6A52" },
+  { id: "calcado",    label: "Calçados",       cor: "#3E5C4B" },
+  { id: "acessorio",  label: "Acessórios",     cor: "#8A5A72" },
+  { id: "fragrancia", label: "Fragrância",     cor: "#A8763E" },
+];
+const CATEGORIAS = [
+  { id: "camiseta", label: "Camiseta", grupo: "topo" },
+  { id: "polo",     label: "Polo",     grupo: "topo" },
+  { id: "camisa",   label: "Camisa",   grupo: "topo" },
+  { id: "moletom",  label: "Moletom",  grupo: "topo" },
+  { id: "jaqueta",  label: "Jaqueta",  grupo: "topo" },
+  { id: "calca",    label: "Calça",    grupo: "baixo" },
+  { id: "bermuda",  label: "Bermuda",  grupo: "baixo" },
+  { id: "shorts",   label: "Shorts",   grupo: "baixo" },
+  { id: "tenis",    label: "Tênis",    grupo: "calcado" },
+  { id: "sapato",   label: "Sapato",   grupo: "calcado" },
+  { id: "bone",     label: "Boné",     grupo: "acessorio" },
+  { id: "corrente", label: "Corrente", grupo: "acessorio" },
+  { id: "relogio",  label: "Relógio",  grupo: "acessorio" },
+  { id: "oculos",   label: "Óculos",   grupo: "acessorio" },
+  { id: "cinto",    label: "Cinto",    grupo: "acessorio" },
+  { id: "acessorio",label: "Outro acessório", grupo: "acessorio" },
+  { id: "perfume",  label: "Perfume",  grupo: "fragrancia" },
+];
+const mapaCat = new Map(CATEGORIAS.map(c => [c.id, c]));
+const mapaGrupo = new Map(GRUPOS.map(g => [g.id, g]));
+const catLabel = id => (mapaCat.get(id) ? mapaCat.get(id).label : id);
+const grupoDaCat = id => { const c = mapaCat.get(id); return c ? mapaGrupo.get(c.grupo) : undefined; };
+
+/* ---------- Armazenamento ---------- */
+const LS_PECAS = "guarda-roupa:pecas";
+const LS_LOOKS = "guarda-roupa:looks";
+function load(key) {
+  try { const raw = localStorage.getItem(key); const p = raw ? JSON.parse(raw) : []; return Array.isArray(p) ? p : []; }
+  catch { return []; }
+}
+function persist(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) {
+    console.error(e);
+    alert("O armazenamento local está cheio. Remova algumas peças ou use fotos menores.");
+  }
+}
+const savePecas = () => persist(LS_PECAS, pecas);
+const saveLooks = () => persist(LS_LOOKS, looks);
+function uid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+/* ---------- Estado ---------- */
+let pecas = load(LS_PECAS);
+let looks = load(LS_LOOKS);
+let view = "pecas";
+let busca = "";
+let filtro = "";
+
+/* ---------- Utilidades de DOM ---------- */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  props = props || {};
+  for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k === "onclick") n.addEventListener("click", v);
+    else if (k === "oninput") n.addEventListener("input", v);
+    else if (k === "onchange") n.addEventListener("change", v);
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    n.appendChild(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return n;
+}
+function iconEl(name, size) { return el("span", { class: "ic", html: icon(name, size) }); }
+function fotoOuPlaceholder(foto, alt, phSize) {
+  if (foto) return el("img", { src: foto, alt: alt || "", loading: "lazy" });
+  return el("div", { class: "placeholder" }, el("span", { class: "ic", html: icon("hanger", phSize || 40) }));
+}
+
+/* ---------- Compressão de imagem ---------- */
+function comprimirImagem(file, maxLado, qualidade) {
+  maxLado = maxLado || 900; qualidade = qualidade || 0.72;
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const escala = Math.min(1, maxLado / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * escala));
+        const h = Math.max(1, Math.round(img.height * escala));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { resolve(reader.result); return; }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", qualidade));
+      };
+      img.onerror = () => reject(new Error("imagem"));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("arquivo"));
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   Modais
+   ============================================================ */
+function abrirModal(node) {
+  const root = document.getElementById("modal-root");
+  root.innerHTML = "";
+  root.appendChild(node);
+  document.body.classList.add("no-scroll");
+}
+function fecharModal() {
+  document.getElementById("modal-root").innerHTML = "";
+  document.body.classList.remove("no-scroll");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") fecharModal(); });
+
+function montarModal(titulo, corpo, rodape) {
+  const scrim = el("div", { class: "scrim", onclick: fecharModal });
+  const head = el("div", { class: "m-head" },
+    el("h2", {}, titulo),
+    el("button", { class: "icon-btn", "aria-label": "Fechar", onclick: fecharModal }, iconEl("x", 18)));
+  const body = el("div", { class: "m-body" }, corpo);
+  const modal = el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": titulo },
+    head, body);
+  if (rodape) modal.appendChild(el("div", { class: "m-foot" }, rodape));
+  return el("div", { class: "overlay" }, scrim, modal);
+}
+
+function confirmar(titulo, mensagem, onConfirm, confirmLabel) {
+  const rodape = [
+    el("button", { class: "btn btn-ghost", onclick: fecharModal }, "Cancelar"),
+    el("button", { class: "btn btn-danger", onclick: () => { fecharModal(); onConfirm(); } }, confirmLabel || "Excluir"),
+  ];
+  abrirModal(montarModal(titulo, el("p", { style: "font-size:0.95rem;line-height:1.6;color:#3a3733;margin:0;" }, mensagem), rodape));
+}
+
+/* ============================================================
+   Formulário de peça
+   ============================================================ */
+function abrirFormPeca(peca) {
+  const editando = !!peca;
+  let foto = peca ? peca.foto : undefined;
+
+  const photoWrap = el("div");
+  const fileInput = el("input", { type: "file", accept: "image/*", class: "photo-input" });
+
+  function renderFoto() {
+    photoWrap.innerHTML = "";
+    if (foto) {
+      const prev = el("div", { class: "photo-preview" },
+        el("img", { src: foto, alt: "Prévia" }),
+        el("button", { type: "button", class: "remove", "aria-label": "Remover foto",
+          onclick: () => { foto = undefined; renderFoto(); } }, iconEl("x", 16)));
+      photoWrap.appendChild(prev);
+    } else {
+      const slot = el("button", { type: "button", class: "photo-slot", onclick: () => fileInput.click() },
+        iconEl("image"), el("span", {}, "Adicionar foto"));
+      photoWrap.appendChild(slot);
+    }
+  }
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    photoWrap.innerHTML = "";
+    photoWrap.appendChild(el("div", { class: "photo-slot" }, el("span", {}, "Processando…")));
+    try { foto = await comprimirImagem(file); }
+    catch { alert("Não foi possível processar essa imagem. Tente outra."); }
+    fileInput.value = "";
+    renderFoto();
+  });
+  renderFoto();
+
+  // Campos
+  const inNome = el("input", { type: "text", placeholder: "Ex.: Camiseta branca básica", value: peca ? peca.nome : "" });
+  const fieldNome = campo("Nome da peça", inNome, { req: true });
+
+  const selCat = el("select");
+  selCat.appendChild(el("option", { value: "", disabled: "", selected: peca ? undefined : "" }, "Selecione…"));
+  for (const g of GRUPOS) {
+    const og = el("optgroup", { label: g.label });
+    for (const c of CATEGORIAS.filter(x => x.grupo === g.id)) {
+      og.appendChild(el("option", { value: c.id, selected: peca && peca.categoria === c.id ? "" : undefined }, c.label));
+    }
+    selCat.appendChild(og);
+  }
+  const fieldCat = campo("Categoria", selCat, { req: true });
+
+  const inCor = el("input", { type: "text", placeholder: "Ex.: Preto", value: peca && peca.cor ? peca.cor : "" });
+  const inMarca = el("input", { type: "text", placeholder: "Ex.: Nike", value: peca && peca.marca ? peca.marca : "" });
+  const linha = el("div", { class: "grid-2" }, campo("Cor", inCor, { opt: true }), campo("Marca", inMarca, { opt: true }));
+
+  const inObs = el("textarea", { rows: "3", placeholder: "Notas sobre tecido, caimento, quando usar…" });
+  inObs.value = peca && peca.observacoes ? peca.observacoes : "";
+  const fieldObs = campo("Observações", inObs, { opt: true });
+
+  const corpo = el("div", {},
+    campo("Foto", photoWrap, {}), fileInput,
+    fieldNome, fieldCat, linha, fieldObs);
+
+  function salvar() {
+    const nome = inNome.value.trim();
+    const categoria = selCat.value;
+    setErro(fieldNome, nome === "" ? "Dê um nome para a peça." : "");
+    setErro(fieldCat, categoria === "" ? "Escolha uma categoria." : "");
+    if (nome === "" || categoria === "") return;
+
+    const dados = {
+      nome: nome,
+      categoria: categoria,
+      cor: inCor.value.trim() || undefined,
+      marca: inMarca.value.trim() || undefined,
+      observacoes: inObs.value.trim() || undefined,
+      foto: foto,
+    };
+    if (editando) {
+      const i = pecas.findIndex(p => p.id === peca.id);
+      if (i >= 0) pecas[i] = Object.assign({}, pecas[i], dados);
+    } else {
+      pecas.unshift(Object.assign({ id: uid(), criadoEm: Date.now() }, dados));
+    }
+    savePecas();
+    fecharModal();
+    render();
+  }
+
+  const rodape = [
+    el("button", { class: "btn btn-ghost", onclick: fecharModal }, "Cancelar"),
+    el("button", { class: "btn btn-primary", onclick: salvar }, editando ? "Salvar alterações" : "Adicionar peça"),
+  ];
+  abrirModal(montarModal(editando ? "Editar peça" : "Nova peça", corpo, rodape));
+}
+
+function campo(label, control, opts) {
+  opts = opts || {};
+  const lab = el("label", {}, label,
+    opts.req ? el("span", { class: "req" }, "*") : null,
+    opts.opt ? el("span", { class: "opt" }, "(opcional)") : null);
+  return el("div", { class: "field" }, lab, control);
+}
+function setErro(fieldNode, msg) {
+  fieldNode.classList.toggle("error", !!msg);
+  const antiga = fieldNode.querySelector(".msg");
+  if (antiga) antiga.remove();
+  if (msg) fieldNode.appendChild(el("p", { class: "msg" }, msg));
+}
+
+/* ============================================================
+   Formulário / montador de look
+   ============================================================ */
+function abrirFormLook(look) {
+  const editando = !!look;
+  let selecionadas = look ? look.pecaIds.filter(id => pecas.some(p => p.id === id)) : [];
+
+  const inNome = el("input", { type: "text", placeholder: "Ex.: Trabalho, Encontro, Social preto…", value: look ? look.nome : "" });
+  const fieldNome = campo("Nome do look", inNome, { req: true });
+
+  const previaWrap = el("div");
+  const pickerWrap = el("div");
+  const erroPecas = el("p", { class: "msg", style: "display:none" }, "Selecione ao menos uma peça para o look.");
+
+  function renderPrevia() {
+    previaWrap.innerHTML = "";
+    if (selecionadas.length === 0) return;
+    const strip = el("div", { class: "preview-strip" });
+    selecionadas.forEach(id => {
+      const p = pecas.find(x => x.id === id);
+      if (!p) return;
+      strip.appendChild(el("div", { class: "p", title: p.nome }, fotoOuPlaceholder(p.foto, p.nome, 18)));
+    });
+    previaWrap.appendChild(el("p", { style: "font-size:0.875rem;font-weight:500;margin:0 0 0.5rem;" }, "Peças do look (" + selecionadas.length + ")"));
+    previaWrap.appendChild(strip);
+  }
+
+  function toggle(id, btn) {
+    const i = selecionadas.indexOf(id);
+    if (i >= 0) selecionadas.splice(i, 1); else selecionadas.push(id);
+    btn.classList.toggle("selected");
+    const jaCheck = btn.querySelector(".check");
+    if (jaCheck) jaCheck.remove();
+    else btn.appendChild(el("span", { class: "check", html: icon("check", 14) }));
+    erroPecas.style.display = "none";
+    renderPrevia();
+  }
+
+  function renderPicker() {
+    pickerWrap.innerHTML = "";
+    pickerWrap.appendChild(el("p", { style: "font-size:0.875rem;font-weight:500;margin:0 0 0.5rem;" }, "Escolha as peças"));
+    if (pecas.length === 0) {
+      const irPecas = el("b", { style: "cursor:pointer;text-decoration:underline;", onclick: () => { fecharModal(); go("pecas"); } }, "Peças");
+      pickerWrap.appendChild(el("div", { class: "note" }, "Você ainda não cadastrou peças. Adicione peças na aba ", irPecas, " para montar um look."));
+      return;
+    }
+    GRUPOS.forEach(g => {
+      const itens = pecas.filter(p => { const gr = grupoDaCat(p.categoria); return gr && gr.id === g.id; });
+      if (itens.length === 0) return;
+      const grupoLabel = el("div", { class: "group-label" },
+        el("span", { class: "dot", style: "background:" + g.cor }), el("span", {}, g.label));
+      const grid = el("div", { class: "picks" });
+      itens.forEach(p => {
+        const ativa = selecionadas.indexOf(p.id) >= 0;
+        const btn = el("button", { type: "button", class: "pick" + (ativa ? " selected" : ""), "aria-pressed": ativa ? "true" : "false" },
+          el("div", { class: "pk-photo" }, fotoOuPlaceholder(p.foto, p.nome, 22)),
+          el("span", { class: "pk-name" }, p.nome));
+        if (ativa) btn.appendChild(el("span", { class: "check", html: icon("check", 14) }));
+        btn.addEventListener("click", () => toggle(p.id, btn));
+        grid.appendChild(btn);
+      });
+      pickerWrap.appendChild(el("div", { class: "picker-group" }, grupoLabel, grid));
+    });
+  }
+
+  renderPrevia();
+  renderPicker();
+
+  const corpo = el("div", {}, fieldNome, previaWrap, pickerWrap, erroPecas);
+
+  function salvar() {
+    const nome = inNome.value.trim();
+    setErro(fieldNome, nome === "" ? "Dê um nome ao look." : "");
+    erroPecas.style.display = selecionadas.length === 0 ? "block" : "none";
+    if (nome === "" || selecionadas.length === 0) return;
+
+    if (editando) {
+      const i = looks.findIndex(l => l.id === look.id);
+      if (i >= 0) looks[i] = Object.assign({}, looks[i], { nome: nome, pecaIds: selecionadas.slice() });
+    } else {
+      looks.unshift({ id: uid(), criadoEm: Date.now(), nome: nome, pecaIds: selecionadas.slice() });
+    }
+    saveLooks();
+    fecharModal();
+    render();
+  }
+
+  const rodape = [
+    el("button", { class: "btn btn-ghost", onclick: fecharModal }, "Cancelar"),
+    el("button", { class: "btn btn-primary", onclick: salvar }, editando ? "Salvar alterações" : "Salvar look"),
+  ];
+  abrirModal(montarModal(editando ? "Editar look" : "Novo look", corpo, rodape));
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+function cardPeca(p) {
+  const gr = grupoDaCat(p.categoria);
+  const detalhe = [p.marca, p.cor].filter(Boolean).join(" · ");
+  const acoes = el("div", { class: "actions" },
+    el("button", { class: "icon-btn", "aria-label": "Editar " + p.nome, onclick: () => abrirFormPeca(p) }, iconEl("edit", 16)),
+    el("button", { class: "icon-btn del", "aria-label": "Excluir " + p.nome,
+      onclick: () => confirmar("Excluir peça",
+        'Tem certeza que deseja excluir "' + p.nome + '"? Ela também sairá dos looks em que aparece.',
+        () => excluirPeca(p.id)) }, iconEl("trash", 16)));
+  const tag = el("span", { class: "tag" },
+    el("span", { class: "dot", style: "background:" + (gr ? gr.cor : "#8A8580") }), catLabel(p.categoria));
+  const photo = el("div", { class: "photo" }, fotoOuPlaceholder(p.foto, p.nome, 40), acoes, tag);
+  const body = el("div", { class: "body" }, el("h3", {}, p.nome), detalhe ? el("p", { class: "detail" }, detalhe) : null);
+  return el("article", { class: "card" }, photo, body);
+}
+
+function cardLook(l) {
+  const itens = l.pecaIds.map(id => pecas.find(p => p.id === id)).filter(Boolean);
+  const total = itens.length;
+  const collage = el("div", { class: "collage" });
+  itens.slice(0, 4).forEach(p => collage.appendChild(el("div", { class: "cell" }, fotoOuPlaceholder(p.foto, p.nome, 22))));
+  for (let i = total; i < 4; i++) collage.appendChild(el("div", { class: "cell" }));
+
+  const acoes = el("div", { class: "row" },
+    el("button", { class: "icon-btn", "aria-label": "Editar " + l.nome, onclick: () => abrirFormLook(l) }, iconEl("edit", 16)),
+    el("button", { class: "icon-btn danger", "aria-label": "Excluir " + l.nome,
+      onclick: () => confirmar("Excluir look",
+        'Tem certeza que deseja excluir o look "' + l.nome + '"? As peças continuam no seu catálogo.',
+        () => excluirLook(l.id)) }, iconEl("trash", 16)));
+  const body = el("div", { class: "body" },
+    el("div", { style: "min-width:0" },
+      el("h3", {}, l.nome),
+      el("p", { class: "count" }, total + " " + (total === 1 ? "peça" : "peças"))),
+    acoes);
+  return el("article", { class: "card look" }, collage, body);
+}
+
+/* ---------- Ações ---------- */
+function excluirPeca(id) {
+  pecas = pecas.filter(p => p.id !== id);
+  looks = looks.map(l => l.pecaIds.includes(id) ? Object.assign({}, l, { pecaIds: l.pecaIds.filter(x => x !== id) }) : l);
+  savePecas(); saveLooks(); render();
+}
+function excluirLook(id) { looks = looks.filter(l => l.id !== id); saveLooks(); render(); }
+
+/* ============================================================
+   Estado vazio
+   ============================================================ */
+function estadoVazio(iconName, titulo, desc, ctaLabel, onCta, ctaVariant) {
+  return el("div", { class: "empty" },
+    el("div", { class: "badge", html: icon(iconName, 26) }),
+    el("h3", {}, titulo),
+    el("p", {}, desc),
+    onCta ? el("div", { class: "cta" },
+      el("button", { class: "btn " + (ctaVariant || "btn-primary"), onclick: onCta },
+        ctaVariant ? null : iconEl("plus", 18), ctaLabel)) : null);
+}
+
+/* ============================================================
+   Views
+   ============================================================ */
+function viewPecas() {
+  const head = el("div", { class: "page-head" },
+    el("div", {},
+      el("p", { class: "eyebrow" }, "Meu catálogo"),
+      el("h1", { class: "title" }, "Peças"),
+      pecas.length ? el("p", { class: "count" }, pecas.length + " " + (pecas.length === 1 ? "peça" : "peças") + " no guarda-roupa") : null),
+    el("button", { class: "btn btn-primary", style: "align-self:flex-start", onclick: () => abrirFormPeca(null) }, iconEl("plus", 18), "Adicionar peça"));
+
+  const container = el("div", {}, head);
+
+  if (pecas.length) {
+    const inputBusca = el("input", { class: "search", type: "text", placeholder: "Pesquisar pelo nome…", value: busca });
+    inputBusca.addEventListener("input", () => { busca = inputBusca.value; renderGridPecas(gridArea); });
+    const selFiltro = el("select", { class: "select-native" });
+    selFiltro.appendChild(el("option", { value: "" }, "Todas as categorias"));
+    GRUPOS.forEach(g => {
+      const og = el("optgroup", { label: g.label });
+      CATEGORIAS.filter(c => c.grupo === g.id).forEach(c =>
+        og.appendChild(el("option", { value: c.id, selected: filtro === c.id ? "" : undefined }, c.label)));
+      selFiltro.appendChild(og);
+    });
+    selFiltro.addEventListener("change", () => { filtro = selFiltro.value; renderGridPecas(gridArea); });
+    container.appendChild(el("div", { class: "toolbar" },
+      el("div", { class: "search-box" }, iconEl("search", 18), inputBusca), selFiltro));
+  }
+
+  const gridArea = el("div");
+  container.appendChild(gridArea);
+  renderGridPecas(gridArea);
+  return container;
+}
+
+function renderGridPecas(area) {
+  area.innerHTML = "";
+  if (pecas.length === 0) {
+    area.appendChild(estadoVazio("hanger", "Seu guarda-roupa está vazio",
+      "Comece adicionando sua primeira peça com foto, categoria e detalhes.",
+      "Adicionar peça", () => abrirFormPeca(null)));
+    return;
+  }
+  const termo = busca.trim().toLowerCase();
+  const filtradas = pecas.filter(p =>
+    (termo === "" || p.nome.toLowerCase().includes(termo)) &&
+    (filtro === "" || p.categoria === filtro));
+  if (filtradas.length === 0) {
+    area.appendChild(estadoVazio("search", "Nenhuma peça encontrada",
+      "Tente outro termo de busca ou remova o filtro de categoria.",
+      "Limpar filtros", () => { busca = ""; filtro = ""; render(); }, "btn-outline"));
+    return;
+  }
+  const grid = el("div", { class: "grid pecas" });
+  filtradas.forEach(p => grid.appendChild(cardPeca(p)));
+  area.appendChild(grid);
+}
+
+function viewLooks() {
+  const head = el("div", { class: "page-head" },
+    el("div", {},
+      el("p", { class: "eyebrow" }, "Minhas combinações"),
+      el("h1", { class: "title" }, "Looks"),
+      looks.length ? el("p", { class: "count" }, looks.length + " " + (looks.length === 1 ? "look" : "looks") + " montados") : null),
+    el("button", { class: "btn btn-primary", style: "align-self:flex-start", onclick: () => abrirFormLook(null) }, iconEl("plus", 18), "Criar look"));
+
+  const container = el("div", {}, head);
+  if (looks.length === 0) {
+    container.appendChild(estadoVazio("layers", "Nenhum look ainda",
+      "Monte combinações com as peças do seu catálogo e salve para consultar depois.",
+      "Criar look", () => abrirFormLook(null)));
+  } else {
+    const grid = el("div", { class: "grid looks" });
+    looks.forEach(l => grid.appendChild(cardLook(l)));
+    container.appendChild(grid);
+  }
+  return container;
+}
+
+/* ============================================================
+   Roteador simples
+   ============================================================ */
+function go(v) { view = v; render(); window.scrollTo({ top: 0 }); }
+
+function render() {
+  document.querySelectorAll("[data-tab]").forEach(b =>
+    b.classList.toggle("active", b.getAttribute("data-tab") === view));
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  main.appendChild(view === "pecas" ? viewPecas() : viewLooks());
+}
+
+/* ---------- Inicialização ---------- */
+document.getElementById("brand-logo").innerHTML = icon("hanger", 18);
+document.querySelectorAll("[data-icon]").forEach(s => { s.innerHTML = icon(s.getAttribute("data-icon"), 17); });
+render();
+</script>
+</body>
+</html>
